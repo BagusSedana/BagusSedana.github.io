@@ -80,40 +80,44 @@ img{display:block;max-width:100%}
   pointer-events:none;z-index:2;
 }
 
-/* Kinetic split display headline from Vante */
+/* Kinetic split display headline — flex-centered so headline & pill NEVER overlap at any screen size */
 .hl-wrap{
   position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:0 16px;
+}
+.hero-kicker{
+  font:500 10.5px/1.2 var(--mono);letter-spacing:.22em;text-transform:uppercase;
+  color:rgba(244,241,234,.62);margin-bottom:14px;text-align:center;
+  will-change:transform,opacity;
+}
+.hl-stack{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
 }
 .hl{
-  position:absolute;left:0;right:0;
-  font-weight:500;
-  font-size:clamp(34px,5.1vw,94px);
-  line-height:.98;
+  font-weight:600;
+  font-size:clamp(46px,6.4vw,112px);
+  line-height:.94;
   letter-spacing:-.045em;
   white-space:nowrap;
   text-align:center;
-  will-change:transform;
-  text-shadow:0 8px 42px rgba(0,0,0,.72);
+  will-change:transform,opacity;
+  text-shadow:0 10px 44px rgba(0,0,0,.78);
 }
-#l1{top:calc(50% - 1.15em)}
-#l2{top:calc(50% - .12em)}
 #l1 span,#l2 span{display:inline-block}
-#l1 span{margin-right:0}
-#l2 span{margin-left:0;color:var(--ink)}
-#l2 span em{font-style:normal;color:var(--accent)}
+#l2 span{color:var(--accent)}
 #cap{
-  position:absolute;left:50%;top:calc(50% + 4.8em);
-  transform:translate(-50%,-50%);
+  margin-top:20px;
   width:fit-content;max-width:86vw;
   text-align:center;
-  padding:5px 14px;border-radius:999px;
-  background:rgba(5,5,7,.62);border:1px solid rgba(244,241,234,.12);
-  backdrop-filter:blur(8px);
-  font:500 clamp(10px,.76vw,12px)/1.45 var(--mono);
+  padding:7px 16px;border-radius:999px;
+  background:rgba(5,5,7,.72);border:1px solid rgba(244,241,234,.18);
+  backdrop-filter:blur(10px);
+  font:500 clamp(10px,.76vw,11.5px)/1.4 var(--mono);
   letter-spacing:.12em;
   text-transform:uppercase;
-  color:var(--text);
-  z-index:3;pointer-events:none;
+  color:var(--ink);
+  will-change:transform,opacity;
 }
 #cap b{color:var(--accent);font-weight:500}
 
@@ -758,12 +762,13 @@ body.menuopen #menu{clip-path:inset(0);pointer-events:auto}
     <div id="rule"></div>
 
     <div class="hl-wrap">
-      <h1 aria-label="Systems in motion">
-        <div class="hl" id="l1" aria-hidden="true"><span>SYSTEMS IN</span></div>
-        <div class="hl" id="l2" aria-hidden="true"><span><em>MOTION</em></span></div>
+      <div class="hero-kicker" id="heroKicker">GEDE BAGUS SEDANA YOGA · BALI, ID</div>
+      <h1 class="hl-stack" aria-label="Bagus Sedana">
+        <div class="hl" id="l1" aria-hidden="true"><span>BAGUS</span></div>
+        <div class="hl" id="l2" aria-hidden="true"><span>SEDANA</span></div>
       </h1>
+      <div id="cap">Rust &amp; Tauri Apps · <b>Blender 3D</b> · AI Workflows</div>
     </div>
-    <div id="cap">Rust &amp; Tauri Apps · <b>Blender 3D</b> · AI Workflows</div>
 
     <!-- AXON Signature Monospace Telemetry HUD (active at Hero, fades cleanly for 3D Ribbon) -->
     <div class="axon-hud" id="axonHud">
@@ -815,7 +820,7 @@ body.menuopen #menu{clip-path:inset(0);pointer-events:auto}
     <div id="gridHint"><i></i>3D SHOWCASE GRID — HOVER OR CLICK ANY CARD TO INSPECT</div>
 
     <footer class="bot">
-      <p>Move cursor to stir the WebGL particle field. Scroll to sweep the 3D showcase ribbon into a live grid.</p>
+      <p>Move cursor to stir particles · Scroll to sweep the 3D ribbon.</p>
       <div class="mid">RUST<s>/</s>TAURI<s>/</s>BLENDER 3D<s>/</s>CLASSAI</div>
       <div class="r">
         <a href="#archive" id="stageStatus">SCROLL TO EXPLORE</a>
@@ -1970,7 +1975,12 @@ function renderStage() {
 
   const capA = 1 - span(pp, .14, .26);
   $('cap').style.opacity = capA;
-  $('cap').style.transform = `translate(-50%,calc(-50% + ${span(pp, 0, .26) * 18}px))`;
+  $('cap').style.transform = `translate3d(0,${span(pp, 0, .26) * 18}px,0)`;
+  const hk = $('heroKicker');
+  if (hk) {
+    hk.style.opacity = capA;
+    hk.style.transform = `translate3d(0,${-span(pp, 0, .26) * 14}px,0)`;
+  }
 
   const hudA = 1 - span(pp, 0, .13);
   axonHud.style.opacity = hudA;
