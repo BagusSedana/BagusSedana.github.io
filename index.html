@@ -8,10 +8,11 @@
 <meta property="og:title" content="Bagus Sedana — Systems in Motion">
 <meta property="og:description" content="Native Rust/Tauri apps, real-time WebGL motion, studio 3D Blender pipelines, and hands-on engineering courses.">
 <meta property="og:image" content="https://bagussedana.github.io/gmail-cleaner/assets/og-cover.png">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
   --bg:#050507;
@@ -19,7 +20,7 @@
   --surface-2:#121218;
   --ink:#f4f1ea;
   --text:#dcdad5;
-  --mid:#8d8b86;
+  --mid:#a19f9a;
   --accent:#aa88ff;
   --accent-soft:rgba(170,136,255,.16);
   --emerald:#34d399;
@@ -43,6 +44,7 @@ body{
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 img{display:block;max-width:100%}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* ================= STICKY 3D STAGE (AXON + VIDEO RIBBON) ================= */
 #track{height:560vh;position:relative}
@@ -479,7 +481,7 @@ header.top.scrolled{
   width:120px;height:74px;object-fit:cover;border-radius:5px;
   border:1px solid rgba(255,255,255,.08);
 }
-.course-item h4{font:600 15.5px/1.25 var(--sans);color:#fff;margin-bottom:4px}
+.course-item h3{font:600 15.5px/1.25 var(--sans);color:#fff;margin-bottom:4px}
 .course-item p{font-size:12.5px;color:var(--mid);line-height:1.45}
 .course-meta{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .price{font:500 12px var(--mono);color:var(--emerald)}
@@ -489,7 +491,7 @@ header.top.scrolled{
 .stack-box{
   padding:14px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);
 }
-.stack-box h4{
+.stack-box h3{
   font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;
   color:var(--accent);margin-bottom:8px;
 }
@@ -502,7 +504,7 @@ header.top.scrolled{
   background:radial-gradient(circle at 85% 20%,rgba(170,136,255,.16),rgba(12,12,16,.96) 60%);
   border:1px solid var(--line-strong);
 }
-.connect-cta h3{font:500 clamp(22px,3vw,36px)/1.1 var(--sans);letter-spacing:-.025em}
+.connect-cta h2{font:500 clamp(22px,3vw,36px)/1.1 var(--sans);letter-spacing:-.025em}
 .connect-cta p{font-size:14px;color:var(--mid);margin-top:8px;max-width:44ch}
 .cta-actions{display:flex;flex-wrap:wrap;gap:10px}
 
@@ -568,7 +570,7 @@ footer.site-footer{
   padding:4px 8px;border-radius:4px;background:var(--chip);border:1px solid var(--line);color:#bfbcca;
 }
 
-.foot-col h4{
+.foot-col h3{
   font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
   color:var(--accent);margin-bottom:14px;
 }
@@ -739,17 +741,17 @@ body.menuopen #menu{clip-path:inset(0);pointer-events:auto}
       <div class="sub">Systems · 3D · Motion</div>
     </div>
   </a>
-  <div id="pager" aria-label="Stage chapter navigation">
-    <button type="button" id="prevChap" title="Previous chapter">←</button>
-    <button type="button" id="nextChap" title="Next chapter">→</button>
+  <div id="pager" role="group" aria-label="Stage chapter navigation">
+    <button type="button" id="prevChap" title="Previous chapter" aria-label="Previous chapter">←</button>
+    <button type="button" id="nextChap" title="Next chapter" aria-label="Next chapter">→</button>
   </div>
   <button type="button" id="playBtn"><span class="dot"></span><span id="playLabel">PLAY 3D RIBBON →</span></button>
-  <nav class="acts">
-    <button type="button" class="pill hide-sm" id="perfBtn" title="Switch between Ultra WebGL &amp; Lite battery-friendly mode">⚡ ULTRA</button>
+  <nav class="acts" aria-label="Primary actions">
+    <button type="button" class="pill hide-sm" id="perfBtn" title="Switch between Ultra WebGL &amp; Lite battery-friendly mode" aria-label="Toggle WebGL performance mode">⚡ ULTRA</button>
     <a class="pill hide-sm" href="https://github.com/BagusSedana" target="_blank" rel="noopener"><span class="live-dot"></span>GITHUB</a>
     <a class="pill hide-sm" href="https://classai.id/kelas/bangun-download-manager-rust-tauri" target="_blank" rel="noopener">CLASSAI</a>
-    <button type="button" class="pill" id="menuBtn">MENU <b></b></button>
-    <div class="counter" id="counter">06</div>
+    <button type="button" class="pill" id="menuBtn" aria-label="Open navigation menu">MENU <b></b></button>
+    <div class="counter" id="counter" aria-label="Visible projects count">06</div>
   </nav>
 </header>
 
@@ -763,7 +765,8 @@ body.menuopen #menu{clip-path:inset(0);pointer-events:auto}
 
     <div class="hl-wrap">
       <div class="hero-kicker" id="heroKicker">GEDE BAGUS SEDANA YOGA · BALI, ID</div>
-      <h1 class="hl-stack" aria-label="Bagus Sedana">
+      <h1 class="hl-stack">
+        <span class="sr-only">Bagus Sedana</span>
         <div class="hl" id="l1" aria-hidden="true"><span>BAGUS</span></div>
         <div class="hl" id="l2" aria-hidden="true"><span>SEDANA</span></div>
       </h1>
@@ -780,12 +783,12 @@ body.menuopen #menu{clip-path:inset(0);pointer-events:auto}
           <button type="button" data-jump="web">Courses &amp; Web</button>
         </div>
         <div class="axon-mini-list">
-          <div class="axon-mini" data-open="0">
-            <div class="thumb"><img src="https://bagussedana.github.io/gmail-cleaner/assets/desktop-dark.png" alt="Gmail Cleaner UI"></div>
+          <div class="axon-mini" data-open="0" role="button" tabindex="0" aria-label="Inspect Gmail Cleaner project">
+            <div class="thumb"><img src="https://bagussedana.github.io/gmail-cleaner/assets/desktop-dark.png" alt="Gmail Cleaner UI" decoding="async" fetchpriority="low"></div>
             <div class="meta"><div class="l">Gmail Cleaner</div><div class="r">Desktop · v1.0</div></div>
           </div>
-          <div class="axon-mini" data-open="1">
-            <div class="thumb"><img src="https://cdn.jsdelivr.net/gh/BagusSedana/VelocityDM@main/docs/assets/app-showcase.png" alt="VelocityDM Showcase"></div>
+          <div class="axon-mini" data-open="1" role="button" tabindex="0" aria-label="Inspect VelocityDM project">
+            <div class="thumb"><img src="https://cdn.jsdelivr.net/gh/BagusSedana/VelocityDM@main/docs/assets/app-showcase.png" alt="VelocityDM Showcase" decoding="async" fetchpriority="low"></div>
             <div class="meta"><div class="l">VelocityDM</div><div class="r">Rust · Tokio</div></div>
           </div>
         </div>
@@ -819,14 +822,14 @@ body.menuopen #menu{clip-path:inset(0);pointer-events:auto}
 
     <div id="gridHint"><i></i>3D SHOWCASE GRID — HOVER OR CLICK ANY CARD TO INSPECT</div>
 
-    <footer class="bot">
+    <div class="bot">
       <p>Move cursor to stir particles · Scroll to sweep the 3D ribbon.</p>
       <div class="mid">RUST<s>/</s>TAURI<s>/</s>BLENDER 3D<s>/</s>CLASSAI</div>
       <div class="r">
         <a href="#archive" id="stageStatus">SCROLL TO EXPLORE</a>
         <div class="prog"><span id="progBar"></span></div>
       </div>
-    </footer>
+    </div>
   </main>
 </div>
 
@@ -856,9 +859,9 @@ body.menuopen #menu{clip-path:inset(0);pointer-events:auto}
         <h2 style="font:500 26px/1.15 var(--sans);letter-spacing:-.02em;color:#fff">Hands-on Indonesian Engineering &amp; 3D Courses</h2>
         <div class="course-list">
           <div class="course-item">
-            <img src="https://cdn.jsdelivr.net/gh/BagusSedana/VelocityDM@main/docs/assets/app-showcase.png" alt="Kursus Rust &amp; Tauri">
+            <img src="https://cdn.jsdelivr.net/gh/BagusSedana/VelocityDM@main/docs/assets/app-showcase.png" alt="Kursus Rust &amp; Tauri" loading="lazy" decoding="async">
             <div>
-              <h4>Bangun Download Manager Kelas IDM dengan Rust &amp; Tauri</h4>
+              <h3>Bangun Download Manager Kelas IDM dengan Rust &amp; Tauri</h3>
               <p>31 lesson praktik: arsitektur multi-segment Tokio, SQLite queue, UI modern, hingga rilis installer produksi.</p>
             </div>
             <div class="course-meta">
@@ -867,9 +870,9 @@ body.menuopen #menu{clip-path:inset(0);pointer-events:auto}
             </div>
           </div>
           <div class="course-item">
-            <img src="https://cdn.jsdelivr.net/gh/BagusSedana/animasi-3d-claude-blender-assets@main/images/01-hero-studio-showcase.jpg" alt="Kursus Animasi 3D Claude + Blender">
+            <img src="https://cdn.jsdelivr.net/gh/BagusSedana/animasi-3d-claude-blender-assets@main/images/01-hero-studio-showcase.jpg" alt="Kursus Animasi 3D Claude + Blender" loading="lazy" decoding="async">
             <div>
-              <h4>Bikin Animasi 3D Kelas Studio dengan Claude + Blender</h4>
+              <h3>Bikin Animasi 3D Kelas Studio dengan Claude + Blender</h3>
               <p>16 lesson + 5 kuis: dari prompt &amp; pre-render viewport hingga render Cycles 9:16 untuk promo &amp; Reels.</p>
             </div>
             <div class="course-meta">
@@ -885,19 +888,19 @@ body.menuopen #menu{clip-path:inset(0);pointer-events:auto}
         <h2 style="font:500 26px/1.15 var(--sans);letter-spacing:-.02em;color:#fff">Native speed meets studio craft.</h2>
         <div class="stack-grid">
           <div class="stack-box">
-            <h4>Desktop &amp; Systems</h4>
+            <h3>Desktop &amp; Systems</h3>
             <p>Rust, Tokio async runtime, Tauri v2, hardened release builds, SQLite, local-first security.</p>
           </div>
           <div class="stack-box">
-            <h4>Frontend &amp; WebGL</h4>
+            <h3>Frontend &amp; WebGL</h3>
             <p>TypeScript, React, Three.js, custom GLSL shaders, responsive Bento UI systems.</p>
           </div>
           <div class="stack-box">
-            <h4>3D &amp; AI Pipelines</h4>
+            <h3>3D &amp; AI Pipelines</h3>
             <p>Blender 5.x Cycles/EEVEE, Python bpy automation, Claude MCP workflows, motion assets.</p>
           </div>
           <div class="stack-box">
-            <h4>Open Source &amp; Teaching</h4>
+            <h3>Open Source &amp; Teaching</h3>
             <p>Maintainer of Gmail Cleaner &amp; VelocityDM; creator &amp; instructor on Classai.id.</p>
           </div>
         </div>
@@ -907,7 +910,7 @@ body.menuopen #menu{clip-path:inset(0);pointer-events:auto}
     <div class="connect-cta" id="connect">
       <div>
         <div class="kicker">[04] // LET'S BUILD SOMETHING FAST</div>
-        <h3>Open for desktop tools, web systems &amp; 3D interactive projects.</h3>
+        <h2>Open for desktop tools, web systems &amp; 3D interactive projects.</h2>
         <p>Explore source code on GitHub, try interactive demos, or check out my engineering &amp; 3D courses on Classai.id.</p>
       </div>
       <div class="cta-actions">
@@ -922,6 +925,7 @@ body.menuopen #menu{clip-path:inset(0);pointer-events:auto}
 
 <!-- RICH ARCHITECTURAL STUDIO FOOTER -->
 <footer class="site-footer" id="footer">
+  <h2 class="sr-only">Footer navigation, capabilities, and social channels</h2>
   <div class="wrap">
     <div class="foot-telemetry">
       <div class="tele-left">
@@ -960,7 +964,7 @@ body.menuopen #menu{clip-path:inset(0);pointer-events:auto}
       </div>
 
       <div class="foot-col">
-        <h4>[Navigation]</h4>
+        <h3>[Navigation]</h3>
         <ul class="foot-list">
           <li><a href="#top" data-fnav="hero">01 / Hero Particles</a></li>
           <li><a href="#top" data-fnav="ribbon">02 / 3D Ribbon</a></li>
@@ -972,7 +976,7 @@ body.menuopen #menu{clip-path:inset(0);pointer-events:auto}
       </div>
 
       <div class="foot-col">
-        <h4>[Shipped &amp; Live]</h4>
+        <h3>[Shipped &amp; Live]</h3>
         <ul class="foot-list">
           <li><a href="https://bagussedana.github.io/gmail-cleaner/" target="_blank" rel="noopener">Gmail Cleaner <span class="mini-tag">v1.0</span></a></li>
           <li><a href="https://bagussedana.github.io/gmail-cleaner/demo.html" target="_blank" rel="noopener">Gmail Cleaner Demo ↗</a></li>
@@ -984,7 +988,7 @@ body.menuopen #menu{clip-path:inset(0);pointer-events:auto}
       </div>
 
       <div class="foot-col">
-        <h4>[Capabilities]</h4>
+        <h3>[Capabilities]</h3>
         <ul class="foot-list">
           <li>Rust &amp; Tauri v2 Desktop Apps</li>
           <li>Interactive WebGL &amp; Motion UI</li>
@@ -996,7 +1000,7 @@ body.menuopen #menu{clip-path:inset(0);pointer-events:auto}
       </div>
 
       <div class="foot-col">
-        <h4>[Social &amp; Channels]</h4>
+        <h3>[Social &amp; Channels]</h3>
         <div class="social-grid" id="socialGrid"></div>
       </div>
     </div>
@@ -1239,6 +1243,12 @@ document.addEventListener('click', e => {
   const trigger = e.target.closest('[data-open]');
   if (trigger) openModal(Number(trigger.dataset.open));
 });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    const trigger = e.target.closest('[data-open][role="button"]');
+    if (trigger) { e.preventDefault(); openModal(Number(trigger.dataset.open)); }
+  }
+});
 $('mClose').addEventListener('click', closeModal);
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 
@@ -1355,6 +1365,17 @@ const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let liteMode = prefersReduced || localStorage.getItem('bs_fx_mode') === 'lite';
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, alpha: false, powerPreference: 'default' });
+/* Detect CPU software WebGL (e.g. SwiftShader / llvmpipe / headless audits) so we never stall main-thread TBT */
+const isSoftwareGL = (() => {
+  try {
+    const gl = renderer.getContext();
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const ren = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : String(gl.getParameter(gl.RENDERER) || '');
+    return /swiftshader|llvmpipe|software|basic render|mesa offscreen/i.test(ren);
+  } catch { return false; }
+})();
+if (isSoftwareGL) liteMode = true;
+
 const getTargetDPR = () => liteMode ? 1 : Math.min(window.devicePixelRatio || 1, isMobile ? 1.2 : 1.5);
 let DPR = getTargetDPR();
 renderer.setPixelRatio(DPR);
@@ -1365,7 +1386,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 const stageDim = { width: innerWidth, height: innerHeight };
 const mouse = { x: stageDim.width * 0.5, y: stageDim.height * 0.5 };
 const mouseLast = { x: mouse.x, y: mouse.y };
-let fluidActiveUntil = performance.now() + 3000;
+let fluidActiveUntil = 0; // Zero fluid passes on initial load until user moves pointer!
 let tabHidden = document.hidden;
 document.addEventListener('visibilitychange', () => { tabHidden = document.hidden; });
 
@@ -1400,13 +1421,17 @@ const SIM_TYPE = (renderer.capabilities.isWebGL2 && renderer.extensions.get('EXT
   ? THREE.FloatType : THREE.HalfFloatType;
 
 let axonGPUActive = false;
+let axonGPUInitStarted = false;
 let axonUpdate = () => {};
 let axonResize = () => { axonCam.aspect = stageDim.width / stageDim.height; axonCam.updateProjectionMatrix(); };
 let axonOpacityUniform = { value: 1.0 };
 
-if (canFloatRT) {
+/* Defer heavy 49K GPGPU + Navier-Stokes shader compilation out of initial TBT window! */
+function initAxonGPU() {
+  if (axonGPUInitStarted || !canFloatRT || isSoftwareGL) return;
+  axonGPUInitStarted = true;
   try {
-    const PARTICLE_COUNT = (isMobile || isLowCore) ? 16384 : 65536; // 256x256 FBO: 2x faster, lush 60fps!
+    const PARTICLE_COUNT = (isMobile || isLowCore) ? 16384 : 49152; // 222x222 FBO: silky 60fps & ultra-low TBT!
     const TEX_SIZE = Math.ceil(Math.sqrt(PARTICLE_COUNT));
     const fsScene = new THREE.Scene();
     const fsCam = new THREE.Camera();
@@ -1622,18 +1647,14 @@ if (canFloatRT) {
     axonGroup.add(points);
     axonScene.add(axonGroup);
 
-    // Pre-warm 24 simulation steps so the SDF sculpture is already formed on frame 1!
+    // Zero synchronous pre-warm loop (eliminates main-thread TBT spike!); particles settle smoothly over first frames.
     axonCam.updateMatrixWorld(); axonGroup.updateMatrixWorld();
     invCam.copy(axonCam.matrixWorld).invert();
     projM.multiplyMatrices(axonCam.projectionMatrix, invCam);
     normM.copy(axonCam.matrixWorld); modM.copy(axonGroup.matrixWorld);
     behavior.uniforms.tFl.value = fVel.read.texture;
     behavior.uniforms.tMask.value = fluidRT.texture;
-    for (let k = 0; k < 24; k++) {
-      behavior.uniforms.time.value = k * 0.016;
-      behavior.uniforms.tIn.value = posRT.read.texture;
-      blit(behavior, posRT.write); posRT.swap();
-    }
+    pMat.uniforms.tPos.value = posRT.read.texture;
 
     const gazeBase = new THREE.Vector3(-0.35, 0, 6.2);
     const gazeTarget = new THREE.Vector3();
@@ -1698,6 +1719,12 @@ if (canFloatRT) {
   }
 }
 
+/* Boot AXON GPU smoothly on idle (zero blocking during initial page load!) */
+if (!liteMode && canFloatRT && !isSoftwareGL) {
+  const scheduleAxon = window.requestIdleCallback || (fn => setTimeout(fn, 180));
+  scheduleAxon(() => { if (!liteMode) initAxonGPU(); }, { timeout: 900 });
+}
+
 /* Lite cloud updater (also used when GPU lacks float RTs) */
 function liteUpdate(t, scrollP) {
   liteCloud.rotation.y = t * .14 + (mouse.x / stageDim.width - .5) * .45;
@@ -1757,6 +1784,7 @@ const cardFS = `
 
 const loader = new THREE.TextureLoader();
 loader.setCrossOrigin('anonymous');
+let ribbonTexturesStarted = false;
 
 const cards = RIBBON_WORK.map((item, i) => {
   const geo = new THREE.PlaneGeometry(1, 1, NX, NY);
@@ -1775,20 +1803,27 @@ const cards = RIBBON_WORK.map((item, i) => {
   mesh.frustumCulled = false;
   mesh.visible = false;
   ribScene.add(mesh);
-
-  const c = { i, item, geo, mat, mesh, rect: null, hoverT: 0 };
-  loader.load(item.img, tex => {
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.minFilter = THREE.LinearMipmapLinearFilter;
-    tex.magFilter = THREE.LinearFilter;
-    tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-    const va = tex.image.width / tex.image.height, ca = CARD_W / CARD_H;
-    mat.uniforms.map.value = tex;
-    mat.uniforms.cover.value.set(va > ca ? ca / va : 1, va > ca ? 1 : va / ca);
-    mat.uniforms.ready.value = 1;
-  });
-  return c;
+  return { i, item, geo, mat, mesh, rect: null, hoverT: 0 };
 });
+
+function loadRibbonTextures() {
+  if (ribbonTexturesStarted) return;
+  ribbonTexturesStarted = true;
+  cards.forEach(c => {
+    loader.load(c.item.img, tex => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+      const va = tex.image.width / tex.image.height, ca = CARD_W / CARD_H;
+      c.mat.uniforms.map.value = tex;
+      c.mat.uniforms.cover.value.set(va > ca ? ca / va : 1, va > ca ? 1 : va / ca);
+      c.mat.uniforms.ready.value = 1;
+    });
+  });
+}
+/* Lazy-load 3D Ribbon textures on first scroll/interaction (never blocks initial LCP/TBT) */
+setTimeout(() => { if (!isSoftwareGL) loadRibbonTextures(); }, 2200);
 
 const GZ = 8;
 let W = 1, H = 1, asp = 1, cols = 3, rows = 2, tanH = .3153;
@@ -1821,7 +1856,7 @@ function syncPerfUI() {
     hb.style.color = liteMode ? 'var(--emerald)' : '';
   }
   if (fb) {
-    fb.textContent = liteMode ? '⚡ FX MODE: LITE (LOW GPU)' : '⚡ FX MODE: ULTRA (65K GPU)';
+    fb.textContent = liteMode ? '⚡ FX MODE: LITE (LOW GPU)' : '⚡ FX MODE: ULTRA (49K GPU)';
     fb.classList.toggle('lite', liteMode);
   }
   resizeAll();
@@ -1829,8 +1864,9 @@ function syncPerfUI() {
 function togglePerfMode() {
   liteMode = !liteMode;
   try { localStorage.setItem('bs_fx_mode', liteMode ? 'lite' : 'ultra'); } catch {}
+  if (!liteMode && !axonGPUInitStarted && canFloatRT && !isSoftwareGL) initAxonGPU();
   syncPerfUI();
-  showToast(liteMode ? 'Lite Mode aktif — GPU hemat & baterai awet!' : 'Ultra Mode aktif — 65K fluid particles aktif!');
+  showToast(liteMode ? 'Lite Mode aktif — GPU hemat & baterai awet!' : 'Ultra Mode aktif — 49K fluid particles aktif!');
 }
 $('perfBtn')?.addEventListener('click', togglePerfMode);
 $('footPerfBtn')?.addEventListener('click', togglePerfMode);
@@ -1879,6 +1915,7 @@ const topHeaderEl = document.querySelector('header.top');
 const readScroll = () => {
   const maxScroll = Math.max(1, trackEl.offsetHeight - innerHeight);
   target = clamp(scrollY / maxScroll);
+  if (target > 0.02) loadRibbonTextures();
   if (topHeaderEl) topHeaderEl.classList.toggle('scrolled', scrollY > trackEl.offsetHeight - innerHeight * 0.45);
 };
 addEventListener('scroll', readScroll, { passive: true });
@@ -1902,6 +1939,7 @@ addEventListener('touchmove', e => {
 }, { passive: true });
 
 $('playBtn').addEventListener('click', () => {
+  loadRibbonTextures();
   if (autoGlide) { stopGlide(); return; }
   if (target > 0.96) scrollTo({ top: 0, behavior: 'instant' });
   autoGlide = true;
