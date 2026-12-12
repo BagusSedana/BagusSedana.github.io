@@ -1,378 +1,663 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <!-- Required meta tags -->
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bagus Sedana — Software Engineer, UI/UX Designer &amp; AI Builder</title>
+<meta name="description" content="Portfolio of Bagus Sedana — building high-speed Rust + Tauri v2 desktop apps (VelocityDM, gmail-cleaner), responsive web interfaces, and practical AI & 3D workflows.">
+<meta property="og:title" content="Bagus Sedana — Software Engineer, UI/UX Designer & AI Builder">
+<meta property="og:description" content="Native Rust + Tauri v2 desktop apps, responsive web products, and practical production engineering courses.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bagussedana.github.io/">
+<meta property="og:image" content="https://bagussedana.github.io/gmail-cleaner/assets/og-cover.png">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<style>
+  :root {
+    --bg: #0b0e14;
+    --surface: #121620;
+    --surface-2: #181e2c;
+    --fg: #f3f5f9;
+    --muted: #98a2b3;
+    --faint: #667085;
+    --line: #212838;
+    --line-strong: #2e384d;
+    --accent: #10b981;
+    --accent-2: #34d399;
+    --accent-soft: rgba(16, 185, 129, .14);
+    --coral: #f25f2c;
+    --coral-soft: rgba(242, 95, 44, .15);
+    --blue: #3b82f6;
+    --blue-soft: rgba(59, 130, 246, .15);
+    --pill-bg: #f3f5f9;
+    --pill-fg: #0b0e14;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+    --shadow-lg: 0 24px 60px rgba(0, 0, 0, .5);
+    --r: 22px;
+    --font: "Plus Jakarta Sans", Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+  }
+  html[data-theme="light"] {
+    --bg: #f3f5f8;
+    --surface: #ffffff;
+    --surface-2: #f6f8fb;
+    --fg: #11151d;
+    --muted: #566070;
+    --faint: #8a94a6;
+    --line: #e4e8f0;
+    --line-strong: #cfd6e3;
+    --accent: #059669;
+    --accent-2: #10b981;
+    --accent-soft: rgba(5, 150, 105, .11);
+    --coral-soft: rgba(242, 95, 44, .11);
+    --blue-soft: rgba(59, 130, 246, .11);
+    --pill-bg: #11151d;
+    --pill-fg: #ffffff;
+    --shadow: 0 6px 24px rgba(15, 23, 42, .06), 0 1px 3px rgba(15, 23, 42, .03);
+    --shadow-lg: 0 20px 50px rgba(15, 23, 42, .10);
+  }
 
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 15px/1.6 var(--font); -webkit-font-smoothing: antialiased;
+    transition: background .22s var(--ease), color .22s var(--ease);
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sr-svg { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .icon { width: 17px; height: 17px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .num { font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--mono); }
 
-    <!-- STYLE CSS -->
-    <link rel="stylesheet" href="css/style.css">
+  /* Subtle atmospheric background mesh */
+  .bg-glow {
+    position: fixed; inset: 0; pointer-events: none; z-index: -1;
+    background:
+      radial-gradient(640px circle at 15% 8%, rgba(16, 185, 129, .12), transparent 60%),
+      radial-gradient(540px circle at 88% 14%, rgba(242, 95, 44, .08), transparent 58%);
+  }
+  html[data-theme="light"] .bg-glow {
+    background:
+      radial-gradient(640px circle at 15% 8%, rgba(16, 185, 129, .08), transparent 60%),
+      radial-gradient(540px circle at 88% 14%, rgba(242, 95, 44, .06), transparent 58%);
+  }
 
-    <!-- BOX ICON -->
-    <link href='https://unpkg.com/boxicons@2.1.2/css/boxicons.min.css' rel='stylesheet'>
+  .wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 32px); }
 
-    <title>Bagus Sedana | Protfolio</title>
-  </head>
-  <body data-bs-spy="scroll" data-bs-target=".navbar">
+  /* Navbar */
+  .nav-wrap {
+    position: sticky; top: 0; z-index: 40; padding: 14px 0;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  .nav {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 10px 7px 16px; box-shadow: var(--shadow);
+  }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16.5px; letter-spacing: -.03em; white-space: nowrap; }
+  .brand-badge {
+    display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent-2), #059669); color: #062118;
+    font-size: 13px; font-weight: 850; letter-spacing: -.04em;
+  }
+  .nav-links { display: flex; align-items: center; gap: 4px; }
+  .nav-links a {
+    padding: 7px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 550; color: var(--muted);
+    transition: background .18s var(--ease), color .18s var(--ease);
+  }
+  .nav-links a:hover { background: var(--surface-2); color: var(--fg); }
+  .nav-right { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--fg);
+    transition: background .18s var(--ease), border-color .18s var(--ease);
+  }
+  .icon-btn:hover { border-color: var(--line-strong); }
+  html[data-theme="dark"] .i-moon { display: none; }
+  html[data-theme="light"] .i-sun { display: none; }
 
-    <!-- NAVBAR -->
-    <nav class="navbar fixed-top py-2 navbar-expand-lg navbar-dark">
-      <div class="container">
-        <a class="navbar-brand" href="#"><h2>Bagus Sedana.</h2></a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span>
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 10px 20px; border-radius: 999px; border: 1px solid transparent;
+    font-weight: 650; font-size: 14px; white-space: nowrap;
+    transition: transform .16s var(--ease), background .18s var(--ease), border-color .18s var(--ease), box-shadow .18s var(--ease);
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.sm { min-height: 36px; padding: 7px 15px; font-size: 13px; }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--accent-2), #059669); color: #052016;
+    box-shadow: 0 8px 24px rgba(16, 185, 129, .26);
+  }
+  .btn.primary:hover { box-shadow: 0 12px 30px rgba(16, 185, 129, .36); }
+  .btn.solid { background: var(--pill-bg); color: var(--pill-fg); }
+  .btn.ghost { background: var(--surface); border-color: var(--line-strong); color: var(--fg); }
+  .btn.ghost:hover { background: var(--surface-2); }
+
+  /* Hero */
+  .hero { padding: clamp(36px, 6vw, 72px) 0 36px; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(300px, .88fr); gap: clamp(20px, 3vw, 40px); align-items: center; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+    background: var(--accent-soft); border: 1px solid rgba(16, 185, 129, .26);
+    color: var(--accent-2); font-size: 12.5px; font-weight: 650; margin-bottom: 18px;
+  }
+  html[data-theme="light"] .status-pill { color: var(--accent); }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(16, 185, 129, .25); }
+  .hero h1 {
+    margin: 0 0 16px; font-size: clamp(32px, 4.6vw, 56px); font-weight: 800;
+    letter-spacing: -.04em; line-height: 1.06;
+  }
+  .hero h1 span {
+    background: linear-gradient(125deg, var(--accent-2) 0%, #38bdf8 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  html[data-theme="light"] .hero h1 span {
+    background: linear-gradient(125deg, #059669 0%, #2563eb 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p.lead { margin: 0 0 26px; max-width: 590px; color: var(--muted); font-size: clamp(15px, 1.35vw, 17.5px); line-height: 1.62; }
+  .hero-ctas { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  /* Right Hero Bento Panel */
+  .hero-bento {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 26px;
+    padding: 18px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 12px;
+  }
+  .code-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 6px 8px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted);
+  }
+  .dots { display: inline-flex; gap: 6px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .dots i:nth-child(1) { background: #ef4444; }
+  .dots i:nth-child(2) { background: #f59e0b; }
+  .dots i:nth-child(3) { background: #10b981; }
+  .stat-quad { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mini-stat {
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px;
+    padding: 15px 16px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .mini-stat.hi {
+    background: linear-gradient(145deg, rgba(16, 185, 129, .18), rgba(16, 185, 129, .05));
+    border-color: rgba(16, 185, 129, .32);
+  }
+  .mini-stat.coral {
+    background: linear-gradient(145deg, rgba(242, 95, 44, .18), rgba(242, 95, 44, .05));
+    border-color: rgba(242, 95, 44, .32);
+  }
+  .mini-stat strong { font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+  .mini-stat span { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+  .now-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 11px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line);
+    font-size: 12.5px; color: var(--muted);
+  }
+  .now-strip b { color: var(--fg); }
+
+  /* Section Header */
+  section.sec { padding: clamp(32px, 5vw, 56px) 0; }
+  .sec-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+  .kicker { font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .sec-top h2 { margin: 0; font-size: clamp(24px, 3vw, 34px); font-weight: 800; letter-spacing: -.035em; line-height: 1.12; }
+  .sec-top p { margin: 6px 0 0; color: var(--muted); max-width: 560px; font-size: 14.5px; }
+
+  /* Filter Pills */
+  .filters {
+    display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--line);
+  }
+  .f-btn {
+    border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600;
+    padding: 7px 14px; border-radius: 999px; transition: background .18s var(--ease), color .18s var(--ease);
+  }
+  .f-btn[aria-pressed="true"] { background: var(--pill-bg); color: var(--pill-fg); }
+
+  /* Projects Bento Grid */
+  .work-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .proj {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r);
+    overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column;
+    transition: transform .2s var(--ease), border-color .2s var(--ease);
+  }
+  .proj:hover { transform: translateY(-3px); border-color: var(--line-strong); }
+  .proj.hidden-card { display: none; }
+  .proj-media {
+    position: relative; aspect-ratio: 16 / 9; background: var(--surface-2);
+    border-bottom: 1px solid var(--line); overflow: hidden;
+  }
+  .proj-media img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform .35s var(--ease); }
+  .proj:hover .proj-media img { transform: scale(1.025); }
+  .proj-tag {
+    position: absolute; top: 12px; left: 12px; padding: 5px 11px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700; backdrop-filter: blur(10px);
+    background: rgba(11, 14, 20, .74); color: #f8fafc; border: 1px solid rgba(255,255,255,.16);
+  }
+  .proj-tag.emerald { background: rgba(6, 78, 59, .86); color: #6ee7b7; border-color: rgba(52, 211, 153, .32); }
+  .proj-tag.coral { background: rgba(154, 52, 18, .86); color: #fed7aa; border-color: rgba(251, 146, 60, .34); }
+  .proj-tag.blue { background: rgba(30, 58, 138, .86); color: #bfdbfe; border-color: rgba(96, 165, 250, .34); }
+
+  /* Editorial visual card for live web client (Cri Devi Spa) */
+  .spa-stage {
+    width: 100%; height: 100%; padding: 24px; display: flex; flex-direction: column; justify-content: space-between;
+    background:
+      radial-gradient(circle at 82% 22%, rgba(16, 185, 129, .24), transparent 50%),
+      linear-gradient(145deg, #13221c 0%, #0d1412 100%);
+    color: #ecfdf5;
+  }
+  .spa-kicker { font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: #6ee7b7; font-weight: 700; }
+  .spa-title { font-size: clamp(26px, 3vw, 36px); font-weight: 750; letter-spacing: -.03em; line-height: 1.08; margin: 6px 0; }
+  .spa-sub { font-size: 13.5px; color: rgba(236, 253, 245, .76); max-width: 380px; }
+  .spa-url { font-family: var(--mono); font-size: 12px; color: #34d399; }
+
+  .proj-body { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .proj-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .proj-body h3 { margin: 0; font-size: 19px; font-weight: 750; letter-spacing: -.025em; }
+  .proj-year { font-size: 12px; color: var(--faint); font-family: var(--mono); }
+  .proj-body p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.56; }
+  .stack-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .chip {
+    padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    background: var(--surface-2); border: 1px solid var(--line); color: var(--muted);
+  }
+  .proj-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+  .p-link {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 650; border: 1px solid var(--line-strong); background: var(--surface-2);
+    transition: background .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease);
+  }
+  .p-link:hover { border-color: var(--accent); color: var(--accent-2); }
+  html[data-theme="light"] .p-link:hover { color: var(--accent); }
+  .p-link.cta { background: var(--pill-bg); color: var(--pill-fg); border-color: transparent; }
+  .p-link.cta:hover { opacity: .9; color: var(--pill-fg); }
+
+  /* Capabilities & Stack */
+  .cap-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .cap {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r);
+    padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px;
+  }
+  .cap-ico {
+    display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
+    background: var(--accent-soft); color: var(--accent-2);
+  }
+  html[data-theme="light"] .cap-ico { color: var(--accent); }
+  .cap h3 { margin: 0; font-size: 15.5px; font-weight: 700; letter-spacing: -.015em; }
+  .cap p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+
+  .stack-box {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r);
+    padding: 22px 24px; box-shadow: var(--shadow); display: flex; flex-wrap: wrap; gap: 9px; align-items: center;
+  }
+  .stack-pill {
+    display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--line); font-size: 13px; font-weight: 600;
+  }
+  .stack-pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: block; }
+  .stack-pill.c-coral i { background: var(--coral); }
+  .stack-pill.c-blue i { background: var(--blue); }
+
+  /* Connect CTA */
+  .cta {
+    margin: 18px 0 36px; border-radius: 28px; padding: clamp(28px, 4vw, 48px);
+    background:
+      radial-gradient(circle at 86% 18%, rgba(16, 185, 129, .24), transparent 46%),
+      linear-gradient(145deg, #131926 0%, #0d111a 100%);
+    border: 1px solid #242d40; color: #f8fafc; box-shadow: var(--shadow-lg);
+    display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+  }
+  .cta h2 { margin: 0 0 8px; font-size: clamp(24px, 3vw, 34px); letter-spacing: -.03em; }
+  .cta p { margin: 0; color: #9ca3b0; max-width: 540px; font-size: 15px; }
+  .cta-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn.dark-ghost { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); color: #fff; }
+  .btn.dark-ghost:hover { background: rgba(255,255,255,.15); }
+
+  footer { border-top: 1px solid var(--line); padding: 24px 0 36px; color: var(--muted); font-size: 13px; }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .foot-links { display: flex; gap: 16px; flex-wrap: wrap; }
+  .foot-links a:hover { color: var(--accent-2); }
+
+  @media (max-width: 960px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .cap-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 760px) {
+    .nav-links { display: none; }
+    .work-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .cap-grid, .stat-quad { grid-template-columns: 1fr; }
+    .hero-ctas .btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<svg class="sr-svg" aria-hidden="true">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></symbol>
+</svg>
+
+<div class="nav-wrap">
+  <div class="wrap">
+    <nav class="nav" aria-label="Main navigation">
+      <a class="brand" href="#">
+        <span class="brand-badge">BS</span>
+        <span>Bagus Sedana</span>
+      </a>
+      <div class="nav-links">
+        <a href="#work">Work</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#stack">Stack</a>
+        <a href="#contact">Connect</a>
+      </div>
+      <div class="nav-right">
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light or dark theme">
+          <svg class="icon i-sun"><use href="#i-sun"/></svg>
+          <svg class="icon i-moon"><use href="#i-moon"/></svg>
         </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-          <ul class="navbar-nav ms-auto">
-            <li class="nav-item">
-              <a href="#about" class="nav-link">About</a>
-            </li>
-            <li class="nav-item">
-              <a href="#portfolio" class="nav-link">Portfolio</a>
-            </li>
-            <li class="nav-item">
-              <a href="#services" class="nav-link">Services</a>
-            </li>
-            <li class="nav-item">
-              <a href="#contact" class="nav-link">Contact</a>
-            </li>
-          </ul>
-        </div>
+        <a class="btn solid sm" href="https://github.com/BagusSedana" target="_blank" rel="noopener">GitHub</a>
       </div>
     </nav>
-    <!-- NAVBAR -->
+  </div>
+</div>
 
-    <!-- ABOUT -->
-    <section id="about">
-      <div class="container">
-        <div class="row gy-5 mt-5 align-items-center">
-          <div class="col-lg-7 order-lg-first order-last">
-            <h1>I'm Bagus Sedana</h1>
-            <div class="person-is">
-              <span>UI Designer</span>
-              <span>/</span>
-              <span>UX Designer</span>
-              <span>/</span>
-              <span>Grapich Designer</span>
-            </div>
-            <p class="mt-4">
-              Hello, saya Bagus Sedana memiliki kemampuan di dunia Design Graphic, UI/UX Designer dan Programming pada bagian FrontEnd. Saya saat ini masih menempuh pendidikan S1, dan saat ini sudah Semester 5
-            </p>
-            <a href="#" class="btn btn-brand">Explore My Work</a>
-          </div>
-          <div class="col-lg-4 col-sm-8"> 
-            <div class="person-img">
-              <div class="ellipse-top"></div>
-              <div class="ellipse-bottom"></div>
-              <img src="img/Yoga.png" alt="">
-            </div>
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <div class="status-pill"><span class="pulse"></span>Open for projects &amp; collaborations · Indonesia</div>
+          <h1>Building fast <span>native apps</span>, clean interfaces &amp; useful AI tools.</h1>
+          <p class="lead">
+            I'm <b>Bagus Sedana</b> — software engineer, UI/UX designer, and technical educator. I build local-first <b>Rust + Tauri v2</b> desktop applications, high-craft responsive web products, and practical AI &amp; 3D production workflows.
+          </p>
+          <div class="hero-ctas">
+            <a class="btn primary" href="#work">
+              <span>Explore Selected Work</span>
+              <svg class="icon"><use href="#i-arrow"/></svg>
+            </a>
+            <a class="btn ghost" href="https://bagussedana.github.io/gmail-cleaner/demo.html" target="_blank" rel="noopener">
+              <svg class="icon"><use href="#i-play"/></svg>
+              <span>Try gmail-cleaner Demo</span>
+            </a>
+            <a class="btn ghost" href="https://github.com/BagusSedana" target="_blank" rel="noopener">GitHub Profile</a>
           </div>
         </div>
-      </div>
-    </section>
-    <!-- ABOUT -->
 
-    <!-- PORTFOLIO -->
-    <section id="portfolio">
-      <div class="container">
-        <div class="row justify-content-center">
-          <div class="col-12 intro">
-            <h1>Checkout my <span class="text-brand">Work</span></h1>
-            <p>
-              Ini sebagian kecil Design yang sudah saya buat dengan software Adobe Illustrator,  Photoshop, Figma, dan Adobe XD
-            </p>
+        <aside class="hero-bento" aria-label="Engineering highlights">
+          <div class="code-bar">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="mono">bagus.sedana · 2026</span>
           </div>
-          <!-- CONTENT PORTFOLIO -->
-          <div class="row g-4">
-            <div class="col-lg-4 col-sm-6">
-              <div class="portfolio-item">
-                <img src="img/p-1-1.jpg.png" alt="Portfolio-item">
-                <a href="#" class="iconbox" data-bs-toggle="modal" data-bs-target="#project1">
-                  <img src="img/sea.png" alt="">
-                </a>
-              </div>
+          <div class="stat-quad">
+            <div class="mini-stat hi">
+              <strong class="num">32-seg</strong>
+              <span>Zero-merge Rust HTTP download engine</span>
             </div>
-            <div class="col-lg-4 col-sm-6">
-              <div class="portfolio-item">
-                <img src="img/p2-2.jpg.png" alt="Portfolio-item">
-                <a href="#" class="iconbox" data-bs-toggle="modal" data-bs-target="#project2">
-                  <img src="img/sea.png" alt="">
-                </a>
-              </div>
+            <div class="mini-stat coral">
+              <strong class="num">400&times;</strong>
+              <span>Gmail API batch quota efficiency</span>
             </div>
-            <div class="col-lg-4 col-sm-6">
-              <div class="portfolio-item">
-                <img src="img/p-3-3.jpg.png" alt="Portfolio-item">
-                <a href="#" class="iconbox" data-bs-toggle="modal" data-bs-target="#project3">
-                  <img src="img/sea.png" alt="">
-                </a>
-              </div>
+            <div class="mini-stat">
+              <strong class="num">86/86</strong>
+              <span>Hardened Rust + Node automated tests</span>
             </div>
-            <div class="col-lg-4 col-sm-6">
-              <div class="portfolio-item">
-                <img src="img/p-4-4.jpg.png" alt="Portfolio-item">
-                <a href="#" class="iconbox" data-bs-toggle="modal" data-bs-target="#project4">
-                  <img src="img/sea.png" alt="">
-                </a>
-              </div>
-            </div>
-            <div class="col-lg-4 col-sm-6">
-              <div class="portfolio-item">
-                <img src="img/p-5-5.png" alt="Portfolio-item">
-                <a href="#" class="iconbox" data-bs-toggle="modal" data-bs-target="#project5">
-                  <img src="img/sea.png" alt="">
-                </a>
-              </div>
-            </div>
-            <div class="col-lg-4 col-sm-6">
-              <div class="portfolio-item">
-                <img src="img/p-6-6.png" alt="Portfolio-item">
-                <a href="#" class="iconbox" data-bs-toggle="modal" data-bs-target="#project6">
-                  <img src="img/sea.png" alt="">
-                </a>
-              </div>
+            <div class="mini-stat">
+              <strong class="num">47+</strong>
+              <span>Lessons published on Classai.id</span>
             </div>
           </div>
-          <!-- CONTENT PORTFOLIO END-->
+          <div class="now-strip">
+            <span>Focus: <b>Rust + Tauri v2 · UI/UX · AI Tools</b></span>
+            <span class="mono">ID / UTC+8</span>
           </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="work">
+    <div class="wrap">
+      <div class="sec-top">
+        <div>
+          <div class="kicker">Selected Work</div>
+          <h2>Shipped products, client web &amp; courses</h2>
+          <p>Real tools engineered end-to-end — from local-first desktop apps and live demos to production engineering courses.</p>
+        </div>
+        <div class="filters" role="group" aria-label="Filter projects">
+          <button class="f-btn" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="f-btn" type="button" data-filter="desktop" aria-pressed="false">Desktop Apps</button>
+          <button class="f-btn" type="button" data-filter="web" aria-pressed="false">Web &amp; UI</button>
+          <button class="f-btn" type="button" data-filter="course" aria-pressed="false">Courses</button>
         </div>
       </div>
-    </section>
-    <!-- PORTFOLIO -->
 
-    <!-- MODAL -->
-    <div class="modal fade" id="project1" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title" id="exampleModalLabel"><span>Idul</span> Adha 2022</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      <div class="work-grid">
+        <!-- Project 1: VelocityDM -->
+        <article class="proj" data-cat="desktop">
+          <div class="proj-media">
+            <span class="proj-tag emerald">Open Source · Desktop App</span>
+            <img src="https://cdn.jsdelivr.net/gh/BagusSedana/VelocityDM@main/docs/assets/app-showcase.png" alt="VelocityDM dark mode desktop download manager interface" loading="lazy">
           </div>
-          <div class="modal-body">
-            <img src="img/p-1-1.jpg.png" alt="Idul Adha 2022">
-            <hr>
-            <p>
-              My Design using Adobe Illustration , Photoshop at the time of Eid al-Adha in 2022
-            </p>
+          <div class="proj-body">
+            <div class="proj-head">
+              <h3>VelocityDM</h3>
+              <span class="proj-year">v0.2.9 · Windows &amp; macOS</span>
+            </div>
+            <p>IDM-class cross-platform download manager built with an async Rust 32-segment zero-merge engine, 3-layer Security Shield (&lt;2 ms), Google Drive / YouTube / HLS packs, and Chrome/Edge MV3 browser interception.</p>
+            <div class="stack-row">
+              <span class="chip">Rust</span><span class="chip">Tokio</span><span class="chip">Tauri v2</span><span class="chip">React 19</span><span class="chip">Chrome MV3</span>
+            </div>
+            <div class="proj-links">
+              <a class="p-link cta" href="https://github.com/BagusSedana/VelocityDM/releases/latest" target="_blank" rel="noopener">Download Release <svg class="icon"><use href="#i-arrow"/></svg></a>
+              <a class="p-link" href="https://github.com/BagusSedana/VelocityDM" target="_blank" rel="noopener">GitHub Repo</a>
+            </div>
           </div>
+        </article>
+
+        <!-- Project 2: gmail-cleaner -->
+        <article class="proj" data-cat="desktop web">
+          <div class="proj-media">
+            <span class="proj-tag coral">Open Source · Live Demo</span>
+            <img id="gcPreviewImg" src="https://bagussedana.github.io/gmail-cleaner/assets/desktop-dark.png" alt="gmail-cleaner Finexy Bento responsive dashboard" loading="lazy">
+          </div>
+          <div class="proj-body">
+            <div class="proj-head">
+              <h3>gmail-cleaner</h3>
+              <span class="proj-year">v1.0.0 · Desktop + Web</span>
+            </div>
+            <p>Clean tens of thousands of old Gmail messages in minutes — 100% local, preview-first, reversible 1-click Restore, 400&times; quota-saving <code>batchModify</code>, OAuth PKCE S256, and responsive Finexy Bento UI.</p>
+            <div class="stack-row">
+              <span class="chip">Rust</span><span class="chip">Tauri v2</span><span class="chip">Node.js</span><span class="chip">Gmail API</span><span class="chip">PKCE S256</span>
+            </div>
+            <div class="proj-links">
+              <a class="p-link cta" href="https://bagussedana.github.io/gmail-cleaner/demo.html" target="_blank" rel="noopener">Interactive Demo <svg class="icon"><use href="#i-arrow"/></svg></a>
+              <a class="p-link" href="https://bagussedana.github.io/gmail-cleaner/" target="_blank" rel="noopener">Product Page</a>
+              <a class="p-link" href="https://github.com/BagusSedana/gmail-cleaner" target="_blank" rel="noopener">GitHub</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 3: Cri Devi Spa -->
+        <article class="proj" data-cat="web">
+          <div class="proj-media">
+            <span class="proj-tag emerald">Client Project · Live</span>
+            <div class="spa-stage">
+              <span class="spa-kicker">Hospitality &amp; Wellness Web</span>
+              <div>
+                <div class="spa-title">Cri Devi Spa</div>
+                <div class="spa-sub">Editorial hospitality landing experience crafted with calm visual hierarchy, responsive layouts, and fast Vercel edge delivery.</div>
+              </div>
+              <span class="spa-url">cridevispa.vercel.app</span>
+            </div>
+          </div>
+          <div class="proj-body">
+            <div class="proj-head">
+              <h3>Cri Devi Spa Website</h3>
+              <span class="proj-year">Live on Vercel</span>
+            </div>
+            <p>Modern wellness &amp; spa brand website built with a mobile-first editorial layout, clear service hierarchy, and fast static edge performance.</p>
+            <div class="stack-row">
+              <span class="chip">Next.js</span><span class="chip">TypeScript</span><span class="chip">Tailwind CSS</span><span class="chip">UI/UX Design</span>
+            </div>
+            <div class="proj-links">
+              <a class="p-link cta" href="https://cridevispa.vercel.app" target="_blank" rel="noopener">Visit Live Site <svg class="icon"><use href="#i-arrow"/></svg></a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 4: Published Classai Courses -->
+        <article class="proj" data-cat="course">
+          <div class="proj-media">
+            <span class="proj-tag blue">Classai.id · Published</span>
+            <img src="https://cdn.jsdelivr.net/gh/BagusSedana/animasi-3d-claude-blender-assets@main/images/01-hero-studio-showcase.jpg" alt="Studio 3D animation showcase and systems engineering courses" loading="lazy">
+          </div>
+          <div class="proj-body">
+            <div class="proj-head">
+              <h3>Engineering &amp; 3D AI Courses</h3>
+              <span class="proj-year">Classai Studio Creator</span>
+            </div>
+            <p>In-depth Indonesian courses covering production systems engineering (<b>Rust &amp; Tauri IDM</b> — 31 lessons, 10 quizzes, 6.4 MB ebook) and studio 3D animation workflows (<b>Claude + Blender 5.3</b> — 16 lessons, pre-render to Cycles).</p>
+            <div class="stack-row">
+              <span class="chip">Rust &amp; Tauri</span><span class="chip">Blender 5.3</span><span class="chip">MCP Workflows</span><span class="chip">47 Lessons</span>
+            </div>
+            <div class="proj-links">
+              <a class="p-link cta" href="https://classai.id/kelas/bangun-download-manager-rust-tauri" target="_blank" rel="noopener">Rust &amp; Tauri Course <svg class="icon"><use href="#i-arrow"/></svg></a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="capabilities">
+    <div class="wrap">
+      <div class="sec-top">
+        <div>
+          <div class="kicker">Capabilities</div>
+          <h2>Engineering meets product design</h2>
+        </div>
+      </div>
+      <div class="cap-grid">
+        <div class="cap">
+          <span class="cap-ico"><svg class="icon"><use href="#i-code"/></svg></span>
+          <h3>Desktop &amp; Systems</h3>
+          <p>High-concurrency Rust engines, Tauri v2 native desktop apps, SQLite WAL persistence, and Windows/macOS installers.</p>
+        </div>
+        <div class="cap">
+          <span class="cap-ico"><svg class="icon"><use href="#i-layers"/></svg></span>
+          <h3>Product UI/UX &amp; Web</h3>
+          <p>Responsive dashboards, Bento design systems, accessible light/dark interfaces, and Next.js / React frontends.</p>
+        </div>
+        <div class="cap">
+          <span class="cap-ico"><svg class="icon"><use href="#i-shield"/></svg></span>
+          <h3>Local-First Security</h3>
+          <p>OAuth PKCE S256, OS keyring secret storage, memory zeroization, strict CSP, and hardened release pipelines.</p>
+        </div>
+        <div class="cap">
+          <span class="cap-ico"><svg class="icon"><use href="#i-book"/></svg></span>
+          <h3>AI Workflows &amp; Education</h3>
+          <p>MCP tool integrations, Blender 3D automation pipelines, and practical courses from architecture to release.</p>
         </div>
       </div>
     </div>
-    <div class="modal fade" id="project2" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title" id="exampleModalLabel"><span>Galungan</span> & Kuningan 2022</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body">
-            <img src="img/p2-2.jpg.png" alt="Galungan Kuningan">
-            <hr>
-            <p>
-              I made this design during the Hindu religious holiday in 2022, I used Adobe Illustrator to make it
-            </p>
-          </div>
+  </section>
+
+  <section class="sec" id="stack">
+    <div class="wrap">
+      <div class="sec-top">
+        <div>
+          <div class="kicker">Tech Stack</div>
+          <h2>Tools I ship with every day</h2>
+        </div>
+      </div>
+      <div class="stack-box">
+        <span class="stack-pill c-coral"><i></i>Rust &amp; Tokio</span>
+        <span class="stack-pill c-coral"><i></i>Tauri v2</span>
+        <span class="stack-pill c-blue"><i></i>TypeScript</span>
+        <span class="stack-pill c-blue"><i></i>React &amp; Next.js</span>
+        <span class="stack-pill"><i></i>Node.js</span>
+        <span class="stack-pill"><i></i>Tailwind CSS</span>
+        <span class="stack-pill c-blue"><i></i>Python</span>
+        <span class="stack-pill"><i></i>SQLite &amp; PostgreSQL</span>
+        <span class="stack-pill"><i></i>Supabase</span>
+        <span class="stack-pill c-coral"><i></i>Figma</span>
+        <span class="stack-pill c-coral"><i></i>Blender 3D</span>
+        <span class="stack-pill"><i></i>Chrome MV3 Extensions</span>
+        <span class="stack-pill"><i></i>GitHub Actions &amp; Vercel</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="contact">
+    <div class="wrap">
+      <div class="cta">
+        <div>
+          <h2>Let's build something clean &amp; useful.</h2>
+          <p>Interested in collaborating on a desktop app, web product, UI/UX redesign, or AI workflow? Explore my open-source work on GitHub or check out my courses on Classai.id.</p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn primary" href="https://github.com/BagusSedana" target="_blank" rel="noopener">
+            <span>Follow on GitHub</span>
+            <svg class="icon"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="btn dark-ghost" href="https://classai.id/kelas/bangun-download-manager-rust-tauri" target="_blank" rel="noopener">Explore Courses</a>
         </div>
       </div>
     </div>
-    <div class="modal fade" id="project3" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title" id="exampleModalLabel"><span>Buddhist</span> 2022</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body">
-            <img src="img/p-3-3.jpg.png" alt="Buddhist">
-            <hr>
-            <p>
-              I made this design during the Buddhist holiday in 2022, I used Adobe Illustrator for the first time to make it
-            </p>
-          </div>
-        </div>
-      </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>&copy; 2026 <b>Bagus Sedana</b> · Built with pure HTML, CSS &amp; JS</span>
+    <div class="foot-links">
+      <a href="https://github.com/BagusSedana" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/BagusSedana/VelocityDM" target="_blank" rel="noopener">VelocityDM</a>
+      <a href="https://bagussedana.github.io/gmail-cleaner/" target="_blank" rel="noopener">gmail-cleaner</a>
+      <a href="https://cridevispa.vercel.app" target="_blank" rel="noopener">Cri Devi Spa</a>
+      <a href="https://classai.id/kelas/bangun-download-manager-rust-tauri" target="_blank" rel="noopener">Classai.id</a>
     </div>
-    <div class="modal fade" id="project4" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title" id="exampleModalLabel"><span>Saraswati</span> Day</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body">
-            <img src="img/p-4-4.jpg.png" alt="Saraswati Day">
-            <hr>
-            <p>
-              This design I made for the Hindu religious holiday in 2022 I made it with photoshop
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="modal fade" id="project5" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title" id="exampleModalLabel"><span>Kartini</span> Day</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body">
-            <img src="img/p-5-5.png" alt="Kartini">
-            <hr>
-            <p>
-              Raden Ajeng Kartini was declared a National Independence Hero on May 2, 1964, I made this poster in just 1 day and used photoshop
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="modal fade" id="project6" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title" id="exampleModalLabel"><span>Easter</span> Day</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body">
-            <img src="img/p-6-6.png" alt="">
-            <hr>
-            <p>
-              This design I made on the Christian religious holiday in 2022 made with photoshop
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- MODAL -->
+  </div>
+</footer>
 
-    <!-- LINE -->
-    <div class="container divider">
-    </div>
-    <!-- LINE -->
+<script>
+const root = document.documentElement;
+const gcImg = document.getElementById('gcPreviewImg');
+function applyTheme(next) {
+  root.dataset.theme = next;
+  if (gcImg) {
+    gcImg.src = next === 'light'
+      ? 'https://bagussedana.github.io/gmail-cleaner/assets/desktop-light.png'
+      : 'https://bagussedana.github.io/gmail-cleaner/assets/desktop-dark.png';
+  }
+}
+document.getElementById('themeBtn').addEventListener('click', () => {
+  applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+});
 
-    <!-- SERVICES -->
-    <section id="services">
-      <div class="container mb-5">
-        <div class="row justify-content-center">
-          <div class="col-12 intro">
-            <h1>My <span class="text-brand">Services</span></h1>
-            <p>
-              Saya menawarkan jasa pada bidang Design Graphic dan dibawah skill / Jasa yang saya tawarkan
-            </p>
-          </div>
-          <div class="row g-4">
-            <div class="col-lg-6">
-              <div class="service">
-                <div class="iconbox">
-                  <img src="img/illustration.png" alt="clean">
-                </div>
-                <div>
-                  <h5>UI Design</h5>
-                  <p class="justify-content-center">
-                    Membuat UI sesuai dengan model bisnis dan Goals yang anda ingin kan menggunakan UI kit/UI guide line.
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div class="col-lg-6">
-              <div class="service">
-                <div class="iconbox">
-                  <img src="img/ux.png" alt="clean">
-                </div> 
-                <div>
-                  <h5>Simple UX Design</h5>
-                  <p>
-                    Membuat UX dengan reset kebutuhan sesua dengan model bisnis dan Goals yang anda ingin kan dicapai.  
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div class="col-lg-6">
-              <div class="service">
-                <div class="iconbox">
-                  <img src="img/social-media.png" alt="clean">
-                </div>
-                <div>
-                  <h5>Social Media Design</h5>
-                  <p>
-                    Membuat yang diperlukan untuk sosial media seperti instagram, tik-tok , pinterest
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div class="col-lg-6">
-              <div class="service">
-                <div class="iconbox">
-                  <img src="img/brochure.png" alt="clean">
-                </div>
-                <div>
-                  <h5>Brochure Design</h5>
-                  <p>
-                    Membuat yang diperlukan untuk sosial media seperti instagram, tik-tok , pinterest
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div class="col-lg-6">
-              <div class="service">
-                <div class="iconbox">
-                  <img src="img/programming.png" alt="clean">
-                </div>
-                <div>
-                  <h5>Web Design</h5>
-                  <p>
-                    Menyediakan design yang dibutuhkan untuk website berupa landing page atau full-web
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div class="col-lg-6">
-              <div class="service">
-                <div class="iconbox">
-                  <img src="img/flyer.png" alt="clean">
-                </div>
-                <div>
-                  <h5>Flyer Design</h5>
-                  <p>
-                    Menyediakan design yang kekinian yabg dibutuhkan untuk promosi-promosi
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <!-- SERVICES -->
-
-    <!-- CONTACT -->
-
-    <!-- CONTACT -->
-
-    <!-- FOOTER -->
-    <footer class="py-3">
-      <div class="container">
-        <div class="row justify-content-between">
-          <div class="col-md-6">
-            <p class="mb-0">&copy; 2022 All Rights Reserved. Designed by Bagus Sedana.</p>
-          </div>
-          <div class="col-auto">
-            <a href="#" class="me-1">Instagram</a>
-            <span>/</span>
-            <a href="#" class="me-1">Dribbble </a> 
-            <span>/</span>
-            <a href="#" class="me-1">Facebook</a>
-          </div>
-        </div>  
-      </div>
-    </footer>
-    <!-- FOOTER -->
-
-    <!-- Option 1: Bootstrap Bundle with Popper -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
-
-  </body>
+document.querySelectorAll('.f-btn[data-filter]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const f = btn.dataset.filter;
+    document.querySelectorAll('.f-btn[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    document.querySelectorAll('.proj[data-cat]').forEach((card) => {
+      const cats = card.dataset.cat.split(/\s+/);
+      card.classList.toggle('hidden-card', f !== 'all' && !cats.includes(f));
+    });
+  });
+});
+</script>
+</body>
 </html>
